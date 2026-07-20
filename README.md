@@ -168,3 +168,9 @@ rather than here because they are about Lights Out specifically:
 
 The codec is deliberately unaware of both. It transports 25 bits; whether those
 bits are an interesting puzzle is not its problem.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
+
+The codec algorithm and constants are from *Closing Time* by Sarah C.
