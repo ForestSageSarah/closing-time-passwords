@@ -51,9 +51,10 @@ the error detection can possibly be: a 5-bit check can never reject more than
 
 Encoding is three steps:
 
-1. **XOR the grid with a constant** (`0x13A7C5B`). Without this, boards that
-   differ by one cell produce codes that differ in one place, and a nearly-empty
-   board produces a code that is nearly all `A`. The XOR scatters them.
+1. **XOR the grid with a constant** (`0x13A7C5B`). Without this, a
+   nearly-empty board produces a code that is nearly all `A`. The XOR does not
+   scatter similar boards, though: a constant XOR preserves which bits differ,
+   so boards one cell apart still give codes that differ in one or two places.
 2. **Append 5 check bits** mixed from the whole payload.
 3. **Slice into six 5-bit symbols** and index the alphabet.
 
@@ -107,7 +108,7 @@ ADJACENT TRANSPOSITION 96,916 swaps
 
 RANDOM 6-CHAR STRINGS  50,000 tested
   accepted              1,516                        3.03%
-                                    theoretical floor 3.125%
+                                    expected for 5 check bits 3.125%
 
 CHECKSUM DISTRIBUTION  200,000 payloads
   values seen          32/32
@@ -116,9 +117,10 @@ CHECKSUM DISTRIBUTION  200,000 payloads
 
 Two things worth drawing out.
 
-**Random strings are accepted 3.03% of the time, against a theoretical floor of
-3.125%.** With 5 check bits you cannot do better than 1-in-32. This checksum is
-at the limit — the remaining gap is sampling noise, not headroom.
+**Random strings are accepted 3.03% of the time, against an expected 3.125%.**
+Any 5-bit check whose values are evenly spread accepts about 1 in 32 random
+strings, so this is the number to expect rather than a floor to beat. The gap
+is sampling noise.
 
 **Single-character typos are caught 97.11% of the time.** The 2.89% that slip
 through load a different valid board rather than an error, which is the failure
@@ -147,7 +149,9 @@ if(result.valid)
 }
 ```
 
-`encode` writes exactly 6 characters and adds no terminator. `decode` returns
+`encode` writes exactly 6 characters and adds no terminator. Valid grids are
+`1` to `0x1FFFFFF`: bits above the 25th are dropped, and `0` encodes to a code
+that `decode` rejects. `decode` returns
 `valid = false` for unknown symbols, checksum failures, and the empty grid.
 
 Both are `constexpr`, so codes can be baked at compile time.
@@ -155,7 +159,8 @@ Both are `constexpr`, so codes can be baked at compile time.
 ## Verifying
 
 ```
-python3 verify/verify.py
+make test                  # C++ tests (constexpr golden codes, round trip) + verify.py --check
+python3 verify/verify.py   # print the measured figures above
 ```
 
 ## Notes

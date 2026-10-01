@@ -146,7 +146,7 @@ def main():
     n = 50000
     acc = sum(1 for _ in range(n)
               if decode("".join(random.choice(ALPHABET) for _ in range(6))) is not None)
-    print(f"  accepted : {acc:,}/{n:,} ({acc / n * 100:.2f}%)   theoretical floor 1/32 = 3.125%")
+    print(f"  accepted : {acc:,}/{n:,} ({acc / n * 100:.2f}%)   expected for 5 check bits 1/32 = 3.125%")
 
     print("\nCHECKSUM DISTRIBUTION (200,000 payloads)")
     d = Counter(checksum(random.randrange(0, 1 << 25)) for _ in range(200000))
