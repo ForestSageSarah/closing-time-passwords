@@ -24,7 +24,10 @@ namespace closing_time
 // when reading a code off a screen onto paper.
 inline constexpr const char* CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-inline constexpr unsigned CODE_MASK   = 0x13A7C5B;  // XORed in so similar grids give dissimilar codes
+// XORed in so that sparse grids do not encode as runs of 'A'. A constant XOR
+// does not diffuse: grids one cell apart still give codes that differ in one
+// or two places.
+inline constexpr unsigned CODE_MASK   = 0x13A7C5B;
 inline constexpr int      CODE_LENGTH = 6;
 inline constexpr unsigned GRID_BITS   = 0x1FFFFFF;  // 25 cells
 
@@ -58,6 +61,9 @@ inline constexpr int char_index(char character)
 }
 
 // Writes CODE_LENGTH characters into out. No terminator is added.
+//
+// Valid input is 1..GRID_BITS (0x1FFFFFF). Bits above the 25th are silently
+// dropped, and grid 0 encodes to a code that decode rejects.
 inline constexpr void encode(unsigned grid, char* out)
 {
     unsigned payload = (grid ^ CODE_MASK) & GRID_BITS;
