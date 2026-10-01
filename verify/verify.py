@@ -34,7 +34,7 @@ def encode(grid):
 
 
 def decode(code):
-    if len(code) != 6:                           # C++ reads exactly CODE_LENGTH chars
+    if len(code) != 6:   # C++ reads only CODE_LENGTH chars and ignores the rest; reject instead
         return None
     packed = 0
     for ch in code:

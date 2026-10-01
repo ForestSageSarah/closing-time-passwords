@@ -118,9 +118,9 @@ CHECKSUM DISTRIBUTION  200,000 payloads
 Two things worth drawing out.
 
 **Random strings are accepted 3.03% of the time, against an expected 3.125%.**
-Any 5-bit check whose values are evenly spread accepts about 1 in 32 random
-strings, so this is the number to expect rather than a floor to beat. The gap
-is sampling noise.
+Every payload has exactly one valid check value, so any 5-bit check, good or
+bad, accepts 1 in 32 of all possible strings. This is the number to expect
+rather than a floor to beat, and the gap is sampling noise.
 
 **Single-character typos are caught 97.11% of the time.** The 2.89% that slip
 through load a different valid board rather than an error, which is the failure
