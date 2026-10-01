@@ -2,7 +2,8 @@
 """
 Measure the codec's real behaviour rather than assert it.
 
-    python3 verify/verify.py
+    python3 verify/verify.py           # print the measured figures
+    python3 verify/verify.py --check   # assert correctness, exit 1 on failure
 
 Mirrors include/closing_time_codec.hpp exactly, including the 32-bit unsigned
 wraparound on the multiply, which is what the GBA does. Every figure quoted in
@@ -10,6 +11,7 @@ the README is produced by this script.
 """
 
 import random
+import sys
 from collections import Counter
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -44,6 +46,56 @@ def decode(code):
         return None
     grid = (payload ^ CODE_MASK) & GRID_BITS
     return None if grid == 0 else grid
+
+
+# Codes the game has already shipped. These must never change.
+GOLDEN = {
+    0x000ABCDE: "VBSEFD",
+    0x0000001: "VW9C4U",
+    0x1FFFFFF: "NMA7EX",
+    0x1555555: "G8LJQ6",
+    0x0AAAAAA: "3BXZTK",
+    0x13A7C5B: "AAAAAU",
+}
+
+REJECTED = [
+    "VW9C58",       # the empty grid: encode(0), already solved
+    "vbsefd",       # lowercase
+    "VBSEFI", "VBSEFO", "VBSEF0", "VBSEF1",   # excluded lookalikes
+    "VBSEFE",       # bad checksum
+    "VBSEF", "VBSEFDA", "",                   # wrong length
+]
+
+
+def check():
+    failures = []
+
+    if len(ALPHABET) != 32 or len(set(ALPHABET)) != 32:
+        failures.append("alphabet is not 32 unique symbols")
+    if any(c in ALPHABET for c in "IO01"):
+        failures.append("alphabet contains I, O, 0 or 1")
+
+    for grid, code in GOLDEN.items():
+        if encode(grid) != code:
+            failures.append(f"encode({grid:#09x}) = {encode(grid)!r}, want {code!r}")
+        if decode(code) != grid:
+            failures.append(f"decode({code!r}) = {decode(code)!r}, want {grid:#09x}")
+
+    for code in REJECTED:
+        if decode(code) is not None:
+            failures.append(f"decode({code!r}) accepted, want rejected")
+
+    rng = random.Random(1)
+    for _ in range(200_000):
+        grid = rng.randrange(1, 1 << 25)
+        if decode(encode(grid)) != grid:
+            failures.append(f"round trip failed for {grid:#09x}")
+            break
+
+    for failure in failures:
+        print(f"FAIL  {failure}")
+    print("check: " + ("FAILED" if failures else "ok"))
+    return 1 if failures else 0
 
 
 def main():
@@ -103,4 +155,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--check"]:
+        sys.exit(check())
     main()
