@@ -32,6 +32,8 @@ def encode(grid):
 
 
 def decode(code):
+    if len(code) != 6:                           # C++ reads exactly CODE_LENGTH chars
+        return None
     packed = 0
     for ch in code:
         if ch not in INDEX:
