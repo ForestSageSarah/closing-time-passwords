@@ -4,3 +4,4 @@ a.out
 __pycache__/
 *.py[cod]
 .DS_Store
+tests/test_codec
